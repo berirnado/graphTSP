@@ -16,6 +16,14 @@ typedef struct{
     PESO **adjMatrix;
 } Matrix;
 
+// Funcao para alocar a lista de todos nodes
+// Será utilizada para gerar a matriz de adjacencia a partir do calculo da distancia euclidiana
+NodeCoord* createNodeCoordArray(int dimension){
+    NodeCoord* nodeCoordArray = (NodeCoord*)malloc(sizeof(dimension * sizeof(NodeCoord))); // aloca um array para armazenar todos nodeCoords
+    return nodeCoordArray;
+}
+
+
 // Funcao para alocar a matriz de adjacencia
 Matrix* createMatrix(int dimension){ //dimension = numero de vertices
     Matrix *newMatrix = (Matrix*)malloc(sizeof(Matrix));
@@ -29,8 +37,14 @@ Matrix* createMatrix(int dimension){ //dimension = numero de vertices
     return newMatrix;
 }
 
+void addNodeToMatrix(Matrix *matrix, NodeCoord newNode){
+    for(int i = 0; i < matrix->vertices; i++){ //itera sobre cada nodo 
+
+    }
+}
+
 //Funcao para ler o arquivo tsp e criar a matriz e lista de adjacencia
-void readTSP(FILE* fptr, Matrix* adjMatrix){
+void readTSP(FILE* fptr, NodeCoord *nodeCoordArray){
     char line[50];
     int tspDimension = 0;
 
@@ -43,8 +57,9 @@ void readTSP(FILE* fptr, Matrix* adjMatrix){
         }
     } //Termina o while no inicio da seção NODE_COORD_SECTION
 
-    adjMatrix = createMatrix(tspDimension);
+    nodeCoordArray = createNodeCoordArray(tspDimension);
 
+    int arrayIndex = 0;
     while(strcmp(fgets(line, 50, fptr), "EOF\n")){
         char *tokPtr = strtok(line, " ");
         int tokCtr = 0;
@@ -70,6 +85,8 @@ void readTSP(FILE* fptr, Matrix* adjMatrix){
             }
             ++tokCtr;
             tokPtr = strtok(NULL, " ");
+            nodeCoordArray[arrayIndex] = *newNode; // armazena o nodeCoord no array
+            ++arrayIndex;
         }
     }
 }
@@ -78,6 +95,7 @@ void main(){
     FILE* tspFile = fopen("a280.tsp", "r");
 
     Matrix* adjMatrix;
+    NodeCoord* nodeCoordArray;
     
-    readTSP(tspFile, adjMatrix);
+    readTSP(tspFile, nodeCoordArray); // volta com o nodeCoordArray preenchido para realizar as inserções
 }
