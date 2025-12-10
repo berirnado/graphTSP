@@ -1,8 +1,11 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <math.h>
 
 typedef int PESO;
+
+int DIMENSION;
 
 typedef struct{
     int nodeId;
@@ -18,8 +21,8 @@ typedef struct{
 
 // Funcao para alocar a lista de todos nodes
 // Será utilizada para gerar a matriz de adjacencia a partir do calculo da distancia euclidiana
-NodeCoord* createNodeCoordArray(int dimension){
-    NodeCoord* nodeCoordArray = (NodeCoord*)malloc(sizeof(dimension * sizeof(NodeCoord))); // aloca um array para armazenar todos nodeCoords
+NodeCoord** createNodeCoordArray(int dimension){
+    NodeCoord** nodeCoordArray = (NodeCoord**)malloc(dimension * sizeof(NodeCoord*)); // aloca um array para armazenar todos nodeCoords
     return nodeCoordArray;
 }
 
@@ -37,14 +40,49 @@ Matrix* createMatrix(int dimension){ //dimension = numero de vertices
     return newMatrix;
 }
 
-void addNodeToMatrix(Matrix *matrix, NodeCoord newNode){
-    for(int i = 0; i < matrix->vertices; i++){ //itera sobre cada nodo 
+PESO calculaDistanciaEuclidiana(NodeCoord* nodePai, NodeCoord* nodeFilho){
+    PESO pesoAresta = 0;
 
+    pesoAresta = sqrt((nodeFilho->x - nodePai->x) * (nodeFilho->x - nodePai->x)  
+                    + (nodeFilho->y - nodePai->y) * (nodeFilho->y - nodePai->y));
+
+    return pesoAresta;
+}
+
+void addNodeToMatrix(Matrix *matrix, NodeCoord** nodeCoordArray, NodeCoord* newNode){
+    int row = newNode->nodeId;
+    PESO arestaAtual;
+    //matrix->adjMatrix[row][0] = 0; // self adjacencia
+    for(int i = 0; i < matrix->vertices; i++){ //itera sobre cada nodo de nodeArray começa em 1 para nao calcular a distancia dele pra ele mesmo
+        //calcular distancia euclidiana
+        arestaAtual = calculaDistanciaEuclidiana(newNode, nodeCoordArray[i]);
+        //salvar na matriz de adjacencia
+        matrix->adjMatrix[row][i] = arestaAtual;
+    }
+}
+
+void fillAdjMatrix(Matrix *matrix, NodeCoord** nodeCoordArray){
+    for(int i = 0; i < matrix->vertices; i++){
+        addNodeToMatrix(matrix, nodeCoordArray, nodeCoordArray[i]);
+    }
+}
+
+
+
+// Function to display the adjacency matrix
+void displayAdjMatrix(Matrix* matrix)
+{
+    printf("Adjacency Matrix:\n");
+    for (int i = 0; i < matrix->vertices; i++) {
+        for (int j = 0; j < matrix->vertices; j++) {
+            printf("%d ", matrix->adjMatrix[i][j]);
+        }
+        printf("\n");
     }
 }
 
 //Funcao para ler o arquivo tsp e criar a matriz e lista de adjacencia
-void readTSP(FILE* fptr, NodeCoord *nodeCoordArray){
+NodeCoord** readTSP(FILE* fptr){
     char line[50];
     int tspDimension = 0;
 
@@ -57,20 +95,21 @@ void readTSP(FILE* fptr, NodeCoord *nodeCoordArray){
         }
     } //Termina o while no inicio da seção NODE_COORD_SECTION
 
-    nodeCoordArray = createNodeCoordArray(tspDimension);
+    DIMENSION = tspDimension;
+    NodeCoord** nodeCoordArray = createNodeCoordArray(tspDimension);
 
     int arrayIndex = 0;
     while(strcmp(fgets(line, 50, fptr), "EOF\n")){
         char *tokPtr = strtok(line, " ");
         int tokCtr = 0;
 
-        NodeCoord *newNode = malloc(sizeof(NodeCoord));
+        NodeCoord *newNode = (NodeCoord*)malloc(sizeof(NodeCoord));
         while(tokPtr != NULL){
             switch(tokCtr){
                 case 0:
                     //node id
                     // printf("\nNode id: %s", tokPtr);
-                    newNode->nodeId = atoi(tokPtr);
+                    newNode->nodeId = atoi(tokPtr) - 1; // -1 para começar em 0 (facilita na hora de preencher a matriz)
                     break;
                 case 1:
                     //coord x
@@ -85,17 +124,24 @@ void readTSP(FILE* fptr, NodeCoord *nodeCoordArray){
             }
             ++tokCtr;
             tokPtr = strtok(NULL, " ");
-            nodeCoordArray[arrayIndex] = *newNode; // armazena o nodeCoord no array
-            ++arrayIndex;
         }
+        nodeCoordArray[arrayIndex] = newNode; // armazena o nodeCoord no array
+        ++arrayIndex;
     }
+
+    return nodeCoordArray;
 }
 
 void main(){
-    FILE* tspFile = fopen("a280.tsp", "r");
+    FILE* tspFile = fopen("C:\\Users\\bernardo.robaina\\Documents\\UFPel\\c\\AED2\\PraticoGrafos\\a280.tsp", "r");
 
     Matrix* adjMatrix;
-    NodeCoord* nodeCoordArray;
-    
-    readTSP(tspFile, nodeCoordArray); // volta com o nodeCoordArray preenchido para realizar as inserções
+
+    NodeCoord** nodeCoordArray =  readTSP(tspFile); // volta com o nodeCoordArray preenchido para realizar as inserções
+
+    adjMatrix = createMatrix(DIMENSION); // calcula o tamanho do arquivo a partir do tamanho do array gerado para armazenar as coord
+
+    fillAdjMatrix(adjMatrix, nodeCoordArray);
+
+    displayAdjMatrix(adjMatrix);
 }
