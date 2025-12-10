@@ -52,10 +52,10 @@ void displayAdjMatrix(Matrix* matrix)
 void freeAdjMatrix(Matrix* matrix){
     printf("\nLiberando memoria da matriz de adjacencia...");
     for(int i = 0; i<matrix->vertices; i++){
-        for(int j = 0; j < matrix->vertices; j ++){
-            free(&matrix->adjMatrix[i][j]); // libera cada vertice
-        }
+        free(matrix->adjMatrix[i]);
     }
+
+    free(matrix->adjMatrix);
 
     free(matrix); //libera struct da matriz
 }
