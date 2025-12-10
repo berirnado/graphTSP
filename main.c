@@ -13,6 +13,12 @@ typedef struct{
     int y;
 } NodeCoord;
 
+typedef struct NodeLista{
+    int vertice;
+    PESO pesoAresta;
+    struct NodeLista* prox;
+} NodeLista;
+
 // Estrutura para armazenar a matrix de adjacencia
 typedef struct{ 
     int vertices;
@@ -25,7 +31,6 @@ NodeCoord** createNodeCoordArray(int dimension){
     NodeCoord** nodeCoordArray = (NodeCoord**)malloc(dimension * sizeof(NodeCoord*)); // aloca um array para armazenar todos nodeCoords
     return nodeCoordArray;
 }
-
 
 // Funcao para alocar a matriz de adjacencia
 Matrix* createMatrix(int dimension){ //dimension = numero de vertices
@@ -49,25 +54,27 @@ PESO calculaDistanciaEuclidiana(NodeCoord* nodePai, NodeCoord* nodeFilho){
     return pesoAresta;
 }
 
-void addNodeToMatrix(Matrix *matrix, NodeCoord** nodeCoordArray, NodeCoord* newNode){
+// Função para adicionar aresta a matriz
+// Recebe a coluna atual para fazer apenas a parte superior e espelhar para a diagonal inferior
+void addNodeToMatrix(Matrix *matrix, NodeCoord** nodeCoordArray, NodeCoord* newNode, int colunaAtual){
     int row = newNode->nodeId;
     PESO arestaAtual;
-    //matrix->adjMatrix[row][0] = 0; // self adjacencia
-    for(int i = 0; i < matrix->vertices; i++){ //itera sobre cada nodo de nodeArray começa em 1 para nao calcular a distancia dele pra ele mesmo
+    matrix->adjMatrix[row][colunaAtual] = 0; // self adjacencia
+    for(int i = ++colunaAtual; i < matrix->vertices; i++){ //itera sobre cada nodo de nodeArray começa em 1 para nao calcular a distancia dele pra ele mesmo
         //calcular distancia euclidiana
         arestaAtual = calculaDistanciaEuclidiana(newNode, nodeCoordArray[i]);
         //salvar na matriz de adjacencia
         matrix->adjMatrix[row][i] = arestaAtual;
+        //salvar para a a outra direção
+        matrix->adjMatrix[i][row] = arestaAtual;
     }
 }
 
 void fillAdjMatrix(Matrix *matrix, NodeCoord** nodeCoordArray){
     for(int i = 0; i < matrix->vertices; i++){
-        addNodeToMatrix(matrix, nodeCoordArray, nodeCoordArray[i]);
+        addNodeToMatrix(matrix, nodeCoordArray, nodeCoordArray[i], i);
     }
 }
-
-
 
 // Function to display the adjacency matrix
 void displayAdjMatrix(Matrix* matrix)
