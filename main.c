@@ -88,6 +88,17 @@ void displayAdjMatrix(Matrix* matrix)
     }
 }
 
+void freeAdjMatrix(Matrix* matrix){
+    printf("Liberando memória da matriz de adjacência...");
+    for(int i = 0; i<matrix->vertices; i++){
+        for(int j = 0; j < matrix->vertices; j ++){
+            free(matrix->adjMatrix[i][j]); // libera cada vertice
+        }
+    }
+
+    free(matrix); //libera struct da matriz
+}
+
 //Funcao para ler o arquivo tsp e criar a matriz e lista de adjacencia
 NodeCoord** readTSP(FILE* fptr){
     char line[50];
@@ -151,4 +162,6 @@ void main(){
     fillAdjMatrix(adjMatrix, nodeCoordArray);
 
     displayAdjMatrix(adjMatrix);
+
+    free(adjMatrix);
 }
