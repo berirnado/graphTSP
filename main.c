@@ -32,6 +32,16 @@ NodeCoord** createNodeCoordArray(int dimension){
     return nodeCoordArray;
 }
 
+// Funcao para liberar array de coordenadas
+void freeNodeCoordArray(NodeCoord** nodeCoordArray){
+    printf("Liberando Array das coordenadas...");
+    for(int i = 0; i < DIMENSION; i++){
+        free(nodeCoordArray[i]);
+    }
+
+    free(nodeCoordArray);
+}
+
 // Funcao para alocar a matriz de adjacencia
 Matrix* createMatrix(int dimension){ //dimension = numero de vertices
     Matrix *newMatrix = (Matrix*)malloc(sizeof(Matrix));
@@ -164,4 +174,5 @@ void main(){
     displayAdjMatrix(adjMatrix);
 
     free(adjMatrix);
+    free(nodeCoordArray);
 }
