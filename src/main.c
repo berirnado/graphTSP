@@ -5,64 +5,9 @@
 
 #include "helper.h"
 #include "matrix.h"
+#include "list.h"
 
 int DIMENSION;
-
-// Estutura para armazenar a aresta da lista
-typedef struct NodeLista{
-    int vertice;
-    PESO pesoAresta;
-    struct NodeLista* prox;
-} NodeLista;
-
-// Estrutura que armazena o vértice da lista
-typedef struct{
-    struct NodeLista* head;
-} Vertice;
-
-// Estrutura para armazenar a Lista de Adjacência
-typedef struct{
-    int vertices;
-    Vertice *adj;
-} Lista;
-
-Lista* createLista(){
-    Lista *newLista = (Lista*)malloc(sizeof(Lista));
-    newLista->vertices = DIMENSION;
-
-    newLista->adj = (Vertice*)malloc(DIMENSION * sizeof(Vertice));
-
-    return newLista;
-}
-
-void fillListaAdj(Lista* lista, NodeCoord** nodeCoordArray){
-    for(int i = 0; i < lista->vertices; i++){
-        NodeLista* anterior = NULL;
-        for(int j = 0; j < DIMENSION; j++){
-            NodeLista *newNodeLista = (NodeLista*)malloc(sizeof(NodeLista));
-
-            lista->adj[i].head = newNodeLista; // Entra na head (O1)
-            newNodeLista->prox = anterior;
-            newNodeLista->vertice = j;
-            newNodeLista->pesoAresta = calculaDistanciaEuclidiana(nodeCoordArray[i], nodeCoordArray[j]);
-            anterior = newNodeLista;
-        }
-    }
-}
-
-void displayAdjList(Lista* lista){
-    printf("Adjacency List:");
-
-    for(int i = 0; i < lista->vertices; ++i){
-        printf("\nVertice %d --> ", i+1);
-        NodeLista *nodoAtual = lista->adj[i].head;
-        for(int j = 0; j < DIMENSION; ++j){
-            printf("[%d, %d] -> ", nodoAtual->vertice, nodoAtual->pesoAresta);
-            nodoAtual = nodoAtual->prox;
-        }
-        printf("NULL");
-    }
-}
 
 //Funcao para ler o arquivo tsp e criar a matriz e lista de adjacencia
 NodeCoord** readTSP(FILE* fptr){
@@ -129,7 +74,7 @@ void main(){
 
     //Lista
 
-    Lista* adjLista = createLista();
+    Lista* adjLista = createLista(DIMENSION);
 
     fillListaAdj(adjLista, nodeCoordArray);
 
