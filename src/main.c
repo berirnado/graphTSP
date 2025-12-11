@@ -70,7 +70,34 @@ void main(){
 
     fillAdjMatrix(adjMatrix, nodeCoordArray);
 
+    NodeCoord *testeAdiciona = (NodeCoord*)malloc(sizeof(NodeCoord));
+    
     displayAdjMatrix(adjMatrix);
+    
+    // chama a funcao de adicionar o nodo e seta coluna inicial como 0 pra ele ter que calcular a distancia para todos nodes ja presentes
+    printf("Adicionando cidade (212, 169) à matriz");
+    nodeCoordArray = (NodeCoord**)realloc(nodeCoordArray, (DIMENSION + 1) * sizeof(NodeCoord*));
+    nodeCoordArray[DIMENSION] = testeAdiciona; 
+    testeAdiciona->nodeId = DIMENSION;
+    testeAdiciona->x = 212;
+    testeAdiciona->y = 169;
+    addNodeToMatrix(adjMatrix, nodeCoordArray, testeAdiciona, -1);
+    
+    displayAdjMatrix(adjMatrix);
+
+    printf("\nRemovendo cidade 4 da matriz...");
+    removeNodeFromMatrix(adjMatrix, 3);
+
+    displayAdjMatrix(adjMatrix);
+
+    printf("\nBuscando adjacencia entre cidade 3 e 4 da matriz...");
+    buscarPesoArestaMatriz(adjMatrix, 2, 3);
+
+    printf("\nEditando adjacencia entre ciadade 3 e 4 da matriz para 20...");
+    alterarPesoArestaMatriz(adjMatrix, 2, 3, 20);
+
+    printf("\nBuscando adjacencia entre cidade 3 e 4 para provar a funcionalidade da edição...");
+    buscarPesoArestaMatriz(adjMatrix, 2, 3);
 
     //Lista
 

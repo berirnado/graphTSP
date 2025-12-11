@@ -25,6 +25,11 @@ void fillAdjMatrix(Matrix *matrix, NodeCoord** nodeCoordArray);
 // Function to display the adjacency matrix
 void displayAdjMatrix(Matrix* matrix);
 
+void increaseMatrix(Matrix* matrix);
+void removeNodeFromMatrix(Matrix* matrix, int nodeId);
+void buscarPesoArestaMatriz(Matrix* matrix, int x, int y);
+void alterarPesoArestaMatriz(Matrix* matrix, int x, int y, PESO novoPeso);
+
 void freeAdjMatrix(Matrix* matrix);
 
 #endif 
